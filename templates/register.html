@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Create account · DashGen BI{% endblock %}
+{% block body_class %}auth-page{% endblock %}
+{% block content %}
+<div class="auth-wrapper">
+  <div class="auth-card">
+    <div class="auth-brand">
+      <img src="{{ url_for('static', filename='images/logo-full.png') }}" alt="DashGen BI logo" class="auth-logo">
+    </div>
+    <h1 class="auth-title">Create your account</h1>
+    <p class="auth-subtitle">Start automating your BI dashboards.</p>
+    <form method="post" novalidate>
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+      <label class="field-label" for="email">Email</label>
+      <input class="text-input" type="email" id="email" name="email" value="{{ email or '' }}" required autofocus placeholder="you@company.com">
+
+      <label class="field-label" for="password">Password</label>
+      <div class="password-wrap">
+        <input class="text-input" type="password" id="password" name="password" required placeholder="Create a strong password">
+        <button type="button" class="toggle-visibility" data-target="password">Show</button>
+      </div>
+      <ul class="password-rules" id="password-rules">
+        <li data-rule="length">At least 8 characters</li>
+        <li data-rule="upper">One uppercase letter</li>
+        <li data-rule="lower">One lowercase letter</li>
+        <li data-rule="number">One number</li>
+        <li data-rule="special">One special character</li>
+      </ul>
+
+      <label class="field-label" for="confirm_password">Confirm password</label>
+      <div class="password-wrap">
+        <input class="text-input" type="password" id="confirm_password" name="confirm_password" required placeholder="Re-enter password">
+        <button type="button" class="toggle-visibility" data-target="confirm_password">Show</button>
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-block" style="margin-top:1.4rem;">Create account</button>
+    </form>
+    <p class="auth-footer">Already have an account? <a href="{{ url_for('auth.login') }}">Log in</a></p>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/common.js') }}"></script>
+<script src="{{ url_for('static', filename='js/auth.js') }}"></script>
+{% endblock %}

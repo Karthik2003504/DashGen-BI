@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Settings · DashGen BI{% endblock %}
+{% block content %}
+{% include "_navbar.html" %}
+<div class="page-wrap">
+  <h1 class="page-title">Settings</h1>
+  <p class="page-subtitle">Manage your AI providers and profile details.</p>
+
+  <div class="settings-grid">
+    <a class="settings-card" href="{{ url_for('main.api_keys') }}">
+      <span class="settings-card-icon">🔑</span>
+      <span class="settings-card-title">API Keys</span>
+      <span class="settings-card-desc">Connect Claude, Gemini, or Groq to power your AI assistant.</span>
+    </a>
+    <a class="settings-card" href="{{ url_for('auth.profile_setup') }}">
+      <span class="settings-card-icon">👤</span>
+      <span class="settings-card-title">Edit Profile</span>
+      <span class="settings-card-desc">Update your name, age, and company details.</span>
+    </a>
+  </div>
+
+  <div class="account-info-card">
+    <h2>Account</h2>
+    <p><strong>Email:</strong> {{ user.email }}</p>
+    <p><strong>Active AI provider:</strong>
+      {% if user.active_provider %}{{ user.active_provider|capitalize }}{% else %}Not set{% endif %}
+    </p>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/common.js') }}"></script>
+{% endblock %}

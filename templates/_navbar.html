@@ -1,0 +1,22 @@
+<nav class="navbar">
+  <a class="navbar-brand" href="{{ url_for('main.dashboard') }}">
+    <img src="{{ url_for('static', filename='images/logo-icon.png') }}" alt="DashGen BI">
+    <span>DashGen <em>BI</em></span>
+  </a>
+</nav>
+
+<div class="settings-corner" id="settings-corner">
+  <button type="button" class="settings-corner-btn" id="settings-corner-btn"
+          aria-haspopup="true" aria-expanded="false" title="Settings">&#9881;</button>
+  <div class="settings-corner-menu" role="menu">
+    <div class="settings-corner-identity">
+      <strong>{{ user.full_name or user.email }}</strong>
+      <span>{{ user.company_name or user.email }}</span>
+    </div>
+    <a href="{{ url_for('main.settings') }}" role="menuitem"><span class="menu-icon">&#9881;</span> Settings</a>
+    <a href="{{ url_for('main.api_keys') }}" role="menuitem"><span class="menu-icon">&#128273;</span> API Keys</a>
+    <a href="{{ url_for('auth.profile_setup') }}" role="menuitem"><span class="menu-icon">&#128100;</span> Edit profile</a>
+    <div class="menu-divider"></div>
+    <a href="{{ url_for('auth.logout') }}" class="menu-logout" role="menuitem"><span class="menu-icon">&#128682;</span> Log out</a>
+  </div>
+</div>

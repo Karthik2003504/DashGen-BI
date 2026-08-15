@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Hoster Login · DashGen BI{% endblock %}
+{% block body_class %}auth-page hoster-page{% endblock %}
+{% block content %}
+<div class="auth-wrapper">
+  <div class="auth-card">
+    <div class="auth-brand">
+      <img src="{{ url_for('static', filename='images/logo-full.png') }}" alt="DashGen BI logo" class="auth-logo">
+    </div>
+    <span class="badge badge-muted">Hoster Access</span>
+    <h1 class="auth-title">Hoster Login</h1>
+    <p class="auth-subtitle">Restricted access for the platform host.</p>
+    <form method="post" novalidate>
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+      <label class="field-label" for="email">Hoster email</label>
+      <input class="text-input" type="email" id="email" name="email" required autofocus placeholder="hoster@example.com">
+
+      <label class="field-label" for="password">Password</label>
+      <div class="password-wrap">
+        <input class="text-input" type="password" id="password" name="password" required placeholder="••••••••">
+        <button type="button" class="toggle-visibility" data-target="password">Show</button>
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-block" style="margin-top:1.4rem;">Enter Hoster Panel</button>
+    </form>
+    <p class="auth-footer"><a href="{{ url_for('auth.login') }}">← Back to user login</a></p>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/common.js') }}"></script>
+{% endblock %}

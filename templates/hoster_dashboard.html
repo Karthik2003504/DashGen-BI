@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Hoster Dashboard · DashGen BI{% endblock %}
+{% block content %}
+<nav class="navbar">
+  <a class="navbar-brand" href="{{ url_for('hoster.hoster_dashboard') }}">
+    <img src="{{ url_for('static', filename='images/logo-icon.png') }}" alt="DashGen BI">
+    <span>DashGen <em>BI</em></span>
+  </a>
+  <div class="navbar-links"><span class="badge badge-muted">Hoster Panel</span></div>
+  <div class="navbar-user">
+    <a href="{{ url_for('hoster.hoster_logout') }}" class="btn btn-ghost btn-sm">Logout</a>
+  </div>
+</nav>
+<div class="page-wrap">
+  <h1 class="page-title">Registered Users</h1>
+  <p class="page-subtitle">Everyone who has signed up for DashGen BI.</p>
+
+  <div class="stat-chip large"><span class="stat-value">{{ users|length }}</span><span class="stat-label">Total users</span></div>
+
+  <div class="table-card">
+    <table class="data-table">
+      <thead>
+        <tr><th>Name</th><th>Email</th><th>Age</th><th>Company</th><th>Joined</th></tr>
+      </thead>
+      <tbody>
+        {% for u in users %}
+        <tr>
+          <td>{{ u.full_name or "—" }}</td>
+          <td>{{ u.email }}</td>
+          <td>{{ u.age or "—" }}</td>
+          <td>{{ u.company_name or "—" }}</td>
+          <td>{{ u.created_at.strftime("%d %b %Y") }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="5" class="empty-row">No users have registered yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/common.js') }}"></script>
+{% endblock %}

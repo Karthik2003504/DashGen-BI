@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Your profile · DashGen BI{% endblock %}
+{% block body_class %}auth-page{% endblock %}
+{% block content %}
+<div class="auth-wrapper">
+  <div class="auth-card">
+    <div class="auth-brand">
+      <img src="{{ url_for('static', filename='images/logo-full.png') }}" alt="DashGen BI logo" class="auth-logo">
+    </div>
+    <h1 class="auth-title">Tell us about you</h1>
+    <p class="auth-subtitle">This helps us personalize your BI workspace.</p>
+    <form method="post" novalidate>
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+      <label class="field-label" for="full_name">Full name</label>
+      <input class="text-input" type="text" id="full_name" name="full_name" required
+             value="{{ (form.full_name if form else user.full_name) or '' }}" placeholder="Jane Doe">
+
+      <label class="field-label" for="age">Age</label>
+      <input class="text-input" type="number" id="age" name="age" min="13" max="120" required
+             value="{{ (form.age if form else user.age) or '' }}" placeholder="28">
+
+      <label class="field-label" for="company_name">Company name</label>
+      <input class="text-input" type="text" id="company_name" name="company_name" required
+             value="{{ (form.company_name if form else user.company_name) or '' }}" placeholder="Acme Inc.">
+
+      <button type="submit" class="btn btn-primary btn-block" style="margin-top:1.4rem;">Save & continue</button>
+    </form>
+    {% if user.profile_completed %}
+    <p class="auth-footer"><a href="{{ url_for('main.dashboard') }}">← Back to workspace</a></p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/common.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% block title %}Dashboard Agent · DashGen BI{% endblock %}
+{% block body_class %}workspace-page{% endblock %}
+{% block content %}
+{% include "_navbar.html" %}
+
+<button type="button" id="sidebar-toggle-btn" class="sidebar-toggle-btn" title="Chat history" aria-expanded="false">&#9776;</button>
+<div id="sidebar-overlay" class="sidebar-overlay hidden"></div>
+
+<div class="workspace-shell">
+  <aside class="chat-sidebar" id="chat-sidebar">
+    <div class="chat-sidebar-scroll">
+      <a href="{{ url_for('main.dashboard_new') }}" class="new-chat-btn">
+        <span class="new-chat-plus">+</span> New chat
+      </a>
+      <div class="chat-sidebar-list" id="chat-sidebar-list">
+        {% for c in conversations %}
+        <div class="chat-sidebar-item {{ 'active' if c.active else '' }}" data-conversation-id="{{ c.id }}">
+          <a href="{{ url_for('main.dashboard_conversation', conversation_id=c.id) }}" class="chat-sidebar-link">
+            <span class="chat-sidebar-title">{{ c.title }}</span>
+            <span class="chat-sidebar-time">{{ c.relative_time }}</span>
+          </a>
+          <button type="button" class="chat-sidebar-delete" data-conversation-id="{{ c.id }}" title="Delete chat">&times;</button>
+        </div>
+        {% else %}
+        <p class="chat-sidebar-empty">No chats yet — send a message to start one.</p>
+        {% endfor %}
+      </div>
+    </div>
+    <a href="{{ url_for('main.settings') }}" class="chat-sidebar-footer" title="Settings">
+      <span class="chat-sidebar-footer-avatar">{{ (user.full_name or user.email)[:1]|upper }}</span>
+      <span class="chat-sidebar-footer-text">
+        <span class="chat-sidebar-footer-name">{{ user.full_name or user.email }}</span>
+        <span class="chat-sidebar-footer-company">{{ user.company_name or 'No company set' }}</span>
+      </span>
+    </a>
+  </aside>
+
+  <div class="workspace">
+    <div class="workspace-header">
+      <h1 class="page-title">Power BI Dashboard Agent</h1>
+      <p class="page-subtitle">
+        {% if has_active_key %}
+          Your dashboard agent — powered by <strong>{{ provider_labels[active_provider] }}</strong>
+        {% elif has_saved_key %}
+          You've saved a key, but none is active yet — <a href="{{ url_for('main.api_keys') }}">select one</a> to activate your agent.
+        {% else %}
+          Your dashboard agent isn't connected yet — <a href="{{ url_for('main.api_keys') }}">add an API key</a> to activate it.
+        {% endif %}
+      </p>
+    </div>
+
+    <div class="chat-log" id="chat-log"></div>
+
+    {% if not has_active_key %}
+    <div class="key-locked-banner">
+      {% if has_saved_key %}
+      <span>&#128274; A key is saved, but none is marked active — that's a separate step in Settings.</span>
+      <a href="{{ url_for('main.api_keys') }}" class="btn btn-primary btn-sm">Activate a key</a>
+      {% else %}
+      <span>&#128274; This is an AI agent for Power BI dashboards — nothing runs until a provider is connected.</span>
+      <a href="{{ url_for('main.api_keys') }}" class="btn btn-primary btn-sm">Add API key</a>
+      {% endif %}
+    </div>
+    {% endif %}
+
+    <div id="file-chip" class="file-chip hidden"></div>
+    <form id="chat-form" class="chat-input-bar" autocomplete="off">
+      <input type="hidden" id="csrf-token-field" value="{{ csrf_token() }}">
+      <input type="hidden" id="conversation-id-field" value="{{ active_conversation_id or '' }}">
+      <div class="chat-input-main">
+        <textarea id="message-input" rows="1" {{ 'disabled' if not has_active_key }}
+          placeholder="{{ 'Connect an API key in Settings to activate your dashboard agent…' if not has_active_key else 'Attach a CSV/Excel file and the dashboard gets built automatically, or tell me what you need...' }}"></textarea>
+      </div>
+      <div class="chat-input-actions">
+        <button type="button" id="attach-btn" class="icon-btn" title="Attach a data file (CSV/XLSX/TXT)" {{ 'disabled' if not has_active_key }}>📎</button>
+        <input type="file" id="file-input" accept=".csv,.xlsx,.txt" hidden>
+        <button type="button" id="mic-btn" class="icon-btn" title="Voice input" {{ 'disabled' if not has_active_key }}>🎙️</button>
+        <button type="submit" id="send-btn" class="btn btn-primary" title="Send" {{ 'disabled' if not has_active_key }}>Send</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>window.__INITIAL_MESSAGES__ = {{ messages_json|safe }};</script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.5/dist/purify.min.js"></script>
+<script src="{{ url_for('static', filename='js/common.js') }}"></script>
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}

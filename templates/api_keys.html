@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}API Keys · DashGen BI{% endblock %}
+{% block content %}
+{% include "_navbar.html" %}
+<div class="page-wrap">
+  <h1 class="page-title">API Keys</h1>
+  <p class="page-subtitle">Paste a key, then select it as the active provider and save — a saved key does nothing on its own. Only one provider can be active at a time.</p>
+
+  <form method="post" class="api-keys-form" novalidate>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    {% for provider, label in [("claude", "Claude (Anthropic)"), ("gemini", "Gemini (Google)"), ("groq", "Groq")] %}
+    <div class="api-key-card">
+      <div class="api-key-card-head">
+        <span class="api-key-provider">{{ label }}</span>
+        {% if user.active_provider == provider %}
+          <span class="badge badge-success">Active</span>
+        {% elif user.has_key(provider) %}
+          <span class="badge badge-warning">Saved — not active</span>
+        {% else %}
+          <span class="badge badge-muted">Not set</span>
+        {% endif %}
+      </div>
+
+      <label class="field-label" for="{{ provider }}_api_key">API key</label>
+      <div class="password-wrap">
+        <input class="text-input mono-input" type="password" id="{{ provider }}_api_key" name="{{ provider }}_api_key"
+               value="{{ revealed_keys[provider] or '' }}"
+               placeholder="Paste your {{ label }} API key">
+        <button type="button" class="toggle-visibility" data-target="{{ provider }}_api_key">Show</button>
+      </div>
+      {% if revealed_keys[provider] %}
+      <p class="key-reveal-hint">This is your saved key — click <strong>Show</strong> to view it, or paste a new one to replace it.</p>
+      {% endif %}
+      {% if user.has_key(provider) and user.active_provider != provider %}
+      <p class="key-reveal-hint">⚠ Saved but <strong>not active</strong> — it won't be used for chat or dashboards until you check the box below and save.</p>
+      {% endif %}
+
+      {% if user.has_key(provider) %}
+      <label class="checkbox-label">
+        <input type="checkbox" name="remove_{{ provider }}"> Remove saved key
+      </label>
+      {% endif %}
+
+      <label class="radio-label">
+        <input type="radio" name="active_provider" value="{{ provider }}" {% if user.active_provider == provider %}checked{% endif %}>
+        Use as active AI provider
+      </label>
+    </div>
+    {% endfor %}
+
+    <label class="radio-label none-option">
+      <input type="radio" name="active_provider" value="" {% if not user.active_provider %}checked{% endif %}>
+      Don't use any provider (disable AI assistant)
+    </label>
+
+    <button type="submit" class="btn btn-primary" style="align-self:flex-start;">Save changes</button>
+  </form>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/common.js') }}"></script>
+{% endblock %}
